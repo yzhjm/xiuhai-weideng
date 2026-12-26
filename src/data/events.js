@@ -61,11 +61,11 @@ export const EVENTS = {
       },
       {
         id: 'buy_oil',
-        label: '买油',
-        desc: '花 8 燃元换两罐陈油（灯油 +2）。',
+        label: '买油（换封魂蜡筒）',
+        desc: '花 8 燃元换 1 枚封魂蜡筒（战时 +2 灯油抽 2 牌），饱足 +2。',
         req: { yuan: 8 },
         outcomeText: '看堆的老头掀开罐盖闻了闻："陈的，但烧得着。"他不肯还价，也不肯多说一句话。',
-        fx: { yuan: -8, oil: 2 }
+        fx: { yuan: -8, item: 'wax_tube', satiety: 2 }
       },
       {
         id: 'melt_scrap',

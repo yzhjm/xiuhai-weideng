@@ -11,7 +11,7 @@ import { RELICS } from '../data/relics.js';
 import { ENEMIES } from '../data/enemies.js';
 import { EVENTS } from '../data/events.js';
 import { initTilt } from './tilt.js';
-import { getCardKindSymbol, getStatSymbol, getPhaseSymbol, getItemSymbol } from '../art.js';
+import { getCardKindSymbol, getStatSymbol, getPhaseSymbol, getItemSymbol, getNodeSymbol } from '../art.js';
 
 /* ============================================================
    DOM / 文本工具
@@ -75,6 +75,45 @@ function mount(container, root) {
     /* 倾斜增强失败不影响功能 */
   }
   return root;
+}
+
+/* ============================================================
+   阶段通用：角色资源状态条（牌桌之外的实时读数）
+   ============================================================ */
+
+export function buildRunStatusBar(run) {
+  const r = run || {};
+  const bar = el('div', 'modal-run-bar');
+  const maxHp = r.maxHp != null ? r.maxHp : 0;
+  const hp = r.hp != null ? r.hp : 0;
+  const consumables = Array.isArray(r.consumables) ? r.consumables : [];
+  const slottedCount = Array.isArray(r.slots)
+    ? r.slots.filter(Boolean).length
+    : Array.isArray(r.phases)
+      ? r.phases.filter(Boolean).length
+      : 0;
+
+  const chips = [
+    { key: 'hp', label: '生命', text: `${hp}/${maxHp}`, hot: maxHp > 0 && hp <= Math.ceil(maxHp * 0.3) },
+    { key: 'yuan', label: '燃元', text: String(r.yuan != null ? r.yuan : 0) },
+    { key: 'ash', label: '残蚀灰', text: String(r.ash != null ? r.ash : 0) },
+    { key: 'curse', label: '器晦', text: String(r.curse != null ? r.curse : 0), hot: (r.curse || 0) >= 2 },
+    { key: 'oil', label: '菌火饱足', text: `${r.satiety != null ? r.satiety : 0}/10` },
+    { key: 'item', label: '随身器物', text: `${consumables.length}/3` },
+    { key: 'phase', label: '已铭蚀相', text: `${slottedCount}/3` }
+  ];
+
+  for (const ch of chips) {
+    const chip = el(
+      'span',
+      'modal-run-chip' + (ch.hot ? ' is-hot' : ''),
+      getStatSymbol(ch.key) + `<span>${esc(ch.text)}</span>`
+    );
+    chip.title = ch.label;
+    chip.dataset.stat = ch.key;
+    bar.appendChild(chip);
+  }
+  return bar;
 }
 
 function modalShell(title, subtitle, bodyNode, footNodes, extraClass) {
@@ -391,6 +430,7 @@ export function renderCampModal(container, ctx = {}) {
 
   const healAmount = Math.round(maxHp * 0.3);
   const body = el('div', 'camp-body');
+  body.appendChild(buildRunStatusBar(run));
 
   const stats = el(
     'div',
@@ -512,6 +552,7 @@ export function renderShopModal(container, ctx = {}) {
       ];
 
   const body = el('div', 'shop-body');
+  body.appendChild(buildRunStatusBar(run));
   body.appendChild(
     el(
       'div',
@@ -671,6 +712,7 @@ export function renderEventModal(container, ctx = {}) {
 
   const body = el('div', 'event-body');
   body.dataset.eventId = eventId;
+  body.appendChild(buildRunStatusBar(c.run || {}));
 
   if (!ev) {
     body.appendChild(el('p', 'empty-hint', '此事无从考据。'));
@@ -685,17 +727,31 @@ export function renderEventModal(container, ctx = {}) {
   const choiceList = el('div', 'choice-list event-choices');
   let puzzleDone = false;
 
+  const runRef = c.run || {};
+
+  function reqFailTag(req) {
+    if (!req) return '';
+    if (req.yuan != null && (runRef.yuan || 0) < req.yuan) return `燃元不足（需 ${req.yuan}）`;
+    if (req.ash != null && (runRef.ash || 0) < req.ash) return `残蚀灰不足（需 ${req.ash}）`;
+    if (req.relic && !(runRef.relics || []).includes(req.relic)) return '需特定遗物';
+    return '';
+  }
+
   function addChoices() {
     for (const ch of ev.choices || []) {
+      const fail = reqFailTag(ch.req);
       const row = el(
         'div',
-        'choice-row event-choice',
+        'choice-row event-choice' + (fail ? ' is-disabled' : ''),
         `<span class="choice-main">${esc(ch.label || ch.id || '')}</span>` +
+          (fail ? `<span class="choice-req-fail">${esc(fail)}</span>` : '') +
           (ch.desc ? `<span class="choice-desc">${esc(ch.desc)}</span>` : '')
       );
       row.dataset.tilt = 'true';
       row.dataset.choiceId = ch.id || '';
+      if (fail) row.setAttribute('aria-disabled', 'true');
       row.addEventListener('click', () => {
+        if (fail) return;
         if (typeof c.onChoice === 'function') c.onChoice(ch, ev);
         else if (c.actions && c.actions.eventChoice) c.actions.eventChoice(ch, ev);
       });
@@ -928,6 +984,59 @@ export function renderCodexModal(container, ctx = {}) {
 export function renderGuideModal(container, ctx = {}) {
   const c = ctx || {};
   const body = el('div', 'guide-body');
+
+  /* ---- 符号速查：节点 / 牌型 / 属性 徽记对照 ---- */
+  const legend = el('div', 'guide-legend');
+  legend.appendChild(el('div', 'guide-legend-title', '符号速查'));
+  const symbolGroups = [
+    {
+      label: '节点',
+      items: [
+        ['start', '起点'],
+        ['battle', '战斗'],
+        ['elite', '精英'],
+        ['event', '事件'],
+        ['camp', '营地'],
+        ['shop', '商摊'],
+        ['boss', '首领']
+      ],
+      render: (key) => getNodeSymbol(key)
+    },
+    {
+      label: '牌型',
+      items: [
+        ['atk', '攻击'],
+        ['skill', '守备'],
+        ['acid', '酸蚀'],
+        ['lamp', '灯烛'],
+        ['stain', '污蚀']
+      ],
+      render: (key) => getCardKindSymbol(key)
+    },
+    {
+      label: '属性',
+      items: [
+        ['hp', '生命'],
+        ['yuan', '燃元'],
+        ['ash', '灰烬'],
+        ['curse', '器晦'],
+        ['phase', '蚀相']
+      ],
+      render: (key) => getStatSymbol(key)
+    }
+  ];
+  for (const group of symbolGroups) {
+    const grid = el('div', 'guide-symbol-grid');
+    for (const [key, label] of group.items) {
+      const chip = el('span', 'guide-chip');
+      chip.innerHTML = `${group.render(key)}<span>${esc(label)}</span>`;
+      grid.appendChild(chip);
+    }
+    legend.appendChild(el('div', 'guide-legend-label', esc(group.label)));
+    legend.appendChild(grid);
+  }
+  body.appendChild(legend);
+
   const rows = [
     ['灯明四档', '闷灯（隐匿不惊听灯）/ 微灯（稳态）/ 亮灯（攻击+2，惊动听灯怪）/ 炽辉（攻击+4，黑瘴夜受反噬）。每回合免耗拨灯 1 次，超出耗 1 油。'],
     ['破隙断纹', '敌方意图显示【⚡ 蓄势可断】时，打出破隙牌、「双刃重斩」合相、或单击 ≥12 伤即可打断，令其本回合失衡跳过攻击！'],
@@ -943,7 +1052,12 @@ export function renderGuideModal(container, ctx = {}) {
     grid.appendChild(el('div', 'choice-row', `<span class="choice-main">${esc(k)}</span><span class="choice-desc">${esc(v)}</span>`));
   }
   body.appendChild(grid);
-  const foot = [button('合上手札', 'btn-primary', () => c.onClose && c.onClose())];
+  const foot = [
+    button('重播新手引导', 'btn-ghost', () => {
+      if (typeof c.onReplayTutorial === 'function') c.onReplayTutorial();
+    }),
+    button('合上手札', 'btn-primary', () => c.onClose && c.onClose())
+  ];
   return mount(container, modalShell('执灯手札', '《锈海微灯》核心规则与机制速览', body, foot, 'modal-guide'));
 }
 

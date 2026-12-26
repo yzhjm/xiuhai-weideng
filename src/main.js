@@ -15,6 +15,7 @@ import * as MapView from './ui/mapView.js';
 import * as BattleView from './ui/battleView.js';
 import * as StageModals from './ui/stageModals.js';
 import { playCg } from './ui/cgOverlay.js';
+import { maybeRunTutorial, resetTutorial } from './ui/tutorialCoach.js';
 
 /* ------------------------------------------------------------------
  * DOM 缓存
@@ -43,6 +44,7 @@ const S = {
   characterId: 'linhe',
   busy: false,
   ended: false,
+  introCgActive: false,
 };
 
 const MODAL_KINDS = {
@@ -253,7 +255,19 @@ function startNewRun() {
   setScreen('map');
   renderMap();
   sfx('start');
-  try { playCg('intro', { act: 1, kicker: '外瘴区 · 启程', title: '灰石渡 · 启灯入瘴', sub: '灯焰不灭，雾路可寻。' }); } catch (e) {}
+  S.introCgActive = true;
+  try {
+    const cgPromise = playCg('intro', { act: 1, kicker: '外瘴区 · 启程', title: '灰石渡 · 启灯入瘴', sub: '灯焰不灭，雾路可寻。' });
+    const afterCg = () => {
+      S.introCgActive = false;
+      setTimeout(() => { if (S.screen === 'map' && !S.modal) maybeRunTutorial('map'); }, 120);
+    };
+    if (cgPromise && typeof cgPromise.then === 'function') cgPromise.then(afterCg, afterCg);
+    else afterCg();
+  } catch (e) {
+    S.introCgActive = false;
+    setTimeout(() => { if (S.screen === 'map' && !S.modal) maybeRunTutorial('map'); }, 400);
+  }
 }
 
 function resumeRun() {
@@ -316,7 +330,17 @@ function buildActMap(actNum) {
 }
 
 function openGuide() {
-  openModal('guide', { onClose: () => closeModal() });
+  openModal('guide', {
+    onClose: () => closeModal(),
+    onReplayTutorial: () => {
+      resetTutorial();
+      closeModal();
+      setTimeout(() => {
+        if (S.screen === 'battle' && S.battle) maybeRunTutorial('battle', { force: true });
+        else if (S.screen === 'map') maybeRunTutorial('map', { force: true });
+      }, 160);
+    },
+  });
 }
 
 function renderMap() {
@@ -353,6 +377,11 @@ function renderMap() {
   });
   try { if (MapGen && typeof MapGen.setEnemyTable === 'function') MapGen.setEnemyTable(Enemies.ENEMIES); } catch (e) { /* noop */ }
   try { if (Tilt && typeof Tilt.initTilt === 'function') Tilt.initTilt(); } catch (e) { /* noop */ }
+  if (!S.peekMode && !S.introCgActive) {
+    setTimeout(() => {
+      if (S.screen === 'map' && !S.modal) maybeRunTutorial('map');
+    }, 220);
+  }
 }
 
 function enterNode(node) {
@@ -431,6 +460,11 @@ function renderBattle() {
   });
   try { if (MapGen && typeof MapGen.setEnemyTable === 'function') MapGen.setEnemyTable(Enemies.ENEMIES); } catch (e) { /* noop */ }
   try { if (Tilt && typeof Tilt.initTilt === 'function') Tilt.initTilt(); } catch (e) { /* noop */ }
+  if (S.battle && S.battle.turn === 1 && !S.modal) {
+    setTimeout(() => {
+      if (S.screen === 'battle' && S.battle && !S.modal) maybeRunTutorial('battle');
+    }, 260);
+  }
 }
 
 function makeCombatCb(fxBatch) {
@@ -602,6 +636,9 @@ function onVictory() {
     onConfirm: () => { closeModal(); advanceAfterNode(); },
     onClose: () => { closeModal(); advanceAfterNode(); },
   });
+  setTimeout(() => {
+    if (S.modal && S.modal.kind === 'victory') maybeRunTutorial('victory');
+  }, 240);
 }
 
 function onDefeat() {
@@ -811,15 +848,87 @@ function openEventNode(node) {
     event: ev,
     onChoice: (choice) => {
       if (!choice) return;
+      // 需求校验：未满足则直接拒绝（不发奖励、不关闭弹窗）
+      const req = choice.req;
+      if (req && S.run) {
+        if (req.yuan != null && (S.run.yuan || 0) < req.yuan) {
+          pushFx('warn', '需要 ' + req.yuan + ' 灯钱');
+          return;
+        }
+        if (req.ash != null && (S.run.ash || 0) < req.ash) {
+          pushFx('warn', '需要 ' + req.ash + ' 余灰');
+          return;
+        }
+        if (req.relic) {
+          const owned = Array.isArray(S.run.relics) && S.run.relics.includes(req.relic);
+          if (!owned) {
+            const rid = String(req.relic);
+            const r = Relics.RELICS && Relics.RELICS[rid];
+            pushFx('warn', '需要遗物：' + ((r && r.name) || rid));
+            return;
+          }
+        }
+      }
       if (typeof choice.effect === 'function') { try { choice.effect(S.run); } catch (e) {} }
       const fx = choice.fx;
       if (fx && S.run) {
         if (fx.yuan) S.run.yuan = Math.max(0, (S.run.yuan || 0) + fx.yuan);
         if (fx.ash) S.run.ash = Math.max(0, (S.run.ash || 0) + fx.ash);
-        if (fx.hp) S.run.hp = Math.max(1, Math.min(S.run.maxHp || 60, (S.run.hp || 0) + fx.hp));
-        if (fx.heal) S.run.hp = Math.min(S.run.maxHp || 60, (S.run.hp || 0) + fx.heal);
+        if (fx.maxHp) {
+          S.run.maxHp = Math.max(1, (S.run.maxHp || 65) + fx.maxHp);
+          S.run.hp = Math.max(1, Math.min(S.run.maxHp, (S.run.hp || 0)));
+        }
+        if (fx.hp) S.run.hp = Math.max(1, Math.min(S.run.maxHp || 65, (S.run.hp || 0) + fx.hp));
+        if (fx.heal) S.run.hp = Math.min(S.run.maxHp || 65, (S.run.hp || 0) + fx.heal);
         if (fx.curse) S.run.curse = Math.max(0, (S.run.curse || 0) + fx.curse);
-        if (fx.satiety) S.run.satiety = Math.min(10, (S.run.satiety || 0) + fx.satiety);
+        if (fx.satiety) S.run.satiety = Math.max(0, Math.min(10, (S.run.satiety || 0) + fx.satiety));
+        if (fx.light) S.run.light = Math.max(0, Math.min(3, (S.run.light || 1) + fx.light));
+        if (fx.item) {
+          if (!Array.isArray(S.run.consumables)) S.run.consumables = [];
+          if (S.run.consumables.length < 3) S.run.consumables.push(fx.item);
+        }
+        if (fx.randomRelic) {
+          if (!Array.isArray(S.run.relics)) S.run.relics = [];
+          let got = null;
+          try {
+            if (Relics && typeof Relics.getRandomRelic === 'function') {
+              got = Relics.getRandomRelic(S.run.relics, rng);
+            }
+          } catch (e) { got = null; }
+          const gid = got && (got.id || got);
+          if (gid && !S.run.relics.includes(gid)) {
+            S.run.relics.push(gid);
+            if (Save.recordRelic) { try { Save.recordRelic(gid); } catch (e) {} }
+          }
+        }
+        if (fx.upgradeRandom) {
+          if (Array.isArray(S.run.deck)) {
+            const idxs = [];
+            S.run.deck.forEach((c, i) => {
+              if (!c) return;
+              if (c.upgraded) return;
+              if (c.kind === 'stain' || c.rarity === 'stain') return;
+              idxs.push(i);
+            });
+            if (idxs.length) {
+              const pick = idxs[Math.floor(rng() * idxs.length) % idxs.length];
+              const c = S.run.deck[pick];
+              try {
+                const up = Cards.createCardInstance(c.id || c, true);
+                if (up) {
+                  if (c.uid != null) up.uid = c.uid;
+                  S.run.deck[pick] = up;
+                }
+              } catch (e) { /* noop */ }
+            }
+          }
+        }
+        if (fx.removeStain) {
+          if (Array.isArray(S.run.deck)) {
+            const si = S.run.deck.findIndex((c) => c && (c.kind === 'stain' || c.rarity === 'stain'));
+            if (si >= 0) S.run.deck.splice(si, 1);
+          }
+        }
       }
       if (node) { node.visited = true; node.cleared = true; }
       persistRun();

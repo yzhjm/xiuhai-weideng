@@ -1334,3 +1334,69 @@ body.cold-flame-mode #resonance-bar .resonance-fill {
 .phase-action-btn.is-dim {
   opacity: 0.38;
 }
+
+/* ==== Modal Run Status Bar & Guide Symbol Legend ==== */
+.modal-run-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-bottom: 12px;
+  padding: 7px 12px;
+  background: rgba(10, 8, 6, 0.74);
+  border: 1px solid rgba(201, 164, 98, 0.36);
+  border-radius: 6px;
+}
+.modal-run-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #f0e4cc;
+  font-variant-numeric: tabular-nums;
+}
+.modal-run-chip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brass-bright);
+  display: block;
+  flex-shrink: 0;
+}
+.modal-run-chip.is-hot {
+  color: #ff9c84;
+}
+.choice-req-fail {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: #f49a84;
+  border: 1px solid rgba(214, 108, 82, 0.55);
+  background: rgba(96, 28, 22, 0.38);
+}
+.guide-symbol-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 6px 0 10px;
+}
+.guide-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 164, 98, 0.28);
+  background: rgba(16, 13, 9, 0.72);
+  font-size: 12px;
+  color: #dfd2b8;
+}
+.guide-chip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brass-bright);
+  display: block;
+  flex-shrink: 0;
+}
