@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>锈海微灯 · Xiuhai Weideng</title>
+  <meta name="description" content="锈海微灯 —— 一盏灯、一片雾、六格手牌。" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261226" />
+  <link rel="stylesheet" href="css/layout.css?v=20261226" />
+  <link rel="stylesheet" href="css/cards.css?v=20261226" />
+  <link rel="stylesheet" href="css/map.css?v=20261226" />
+  <link rel="stylesheet" href="css/battle.css?v=20261226" />
+</head>
+<body>
+  <!-- 环境虹彩底层：全屏固定，位于所有内容之下 -->
+  <div class="ambient-iridescent" aria-hidden="true"></div>
+
+  <!-- ================= 标题画面 ================= -->
+  <section id="title-screen" class="screen" aria-label="标题画面"></section>
+
+  <!-- ================= 地图画面 ================= -->
+  <section id="map-screen" class="screen" aria-label="地图画面"></section>
+
+  <!-- ================= 战斗画面 ================= -->
+  <section id="battle-screen" class="screen" aria-label="战斗画面"></section>
+
+  <!-- ================= 模态层 ================= -->
+  <div id="modal-root" aria-live="polite"></div>
+
+  <!-- ================= 特效层 ================= -->
+  <div id="fx-layer" aria-hidden="true"></div>
+
+  <script type="module" src="src/main.js?v=20261226"></script>
+</body>
+</html>

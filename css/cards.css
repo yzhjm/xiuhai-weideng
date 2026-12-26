@@ -1,0 +1,278 @@
+/* ============================================================
+   cards.css — 3D tilt + 3 iridescent foils (port of code_artifact_1)
+   Applies to: .card, .char-card, .codex-card, .reward-card, .shop-card
+   ============================================================ */
+
+.card,
+.char-card,
+.codex-card,
+.reward-card,
+.shop-card{
+  --mx: 50%;
+  --my: 35%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --foil-angle: 125deg;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(950px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition: transform 0.28s cubic-bezier(.03,.98,.52,.99), box-shadow 0.28s cubic-bezier(.03,.98,.52,.99);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.card.is-tilting,
+.char-card.is-tilting,
+.codex-card.is-tilting,
+.reward-card.is-tilting,
+.shop-card.is-tilting{
+  transition: transform 0.06s linear, box-shadow 0.06s linear;
+}
+
+/* ---- lift on hover / tilt ---------------------------------- */
+.card:hover,
+.card.is-tilting,
+.char-card:hover,
+.char-card.is-tilting,
+.codex-card:hover,
+.codex-card.is-tilting,
+.reward-card:hover,
+.reward-card.is-tilting,
+.shop-card:hover,
+.shop-card.is-tilting{
+  transform: perspective(950px) rotateX(var(--rx)) rotateY(var(--ry)) translate3d(0, -14px, 0) scale(1.06);
+  z-index: 30;
+}
+
+/* ---- ::before — double brass inner border ------------------- */
+.card::before,
+.char-card::before,
+.codex-card::before,
+.reward-card::before,
+.shop-card::before{
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: inherit;
+  border: 1px solid rgba(198, 160, 92, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(198, 160, 92, 0.22), inset 0 0 14px rgba(120, 92, 44, 0.18);
+  pointer-events: none;
+  transform: translateZ(1px);
+  z-index: 16;
+}
+
+/* ---- ::after — iridescent foil layer ----------------------- */
+.card::after,
+.char-card::after,
+.codex-card::after,
+.reward-card::after,
+.shop-card::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s cubic-bezier(.03,.98,.52,.99);
+  transform: translateZ(1px);
+  z-index: 14;
+  background-repeat: no-repeat;
+  mix-blend-mode: soft-light;
+  background-image:
+    radial-gradient(280px circle at var(--mx) var(--my), rgba(214, 184, 126, 0.34), rgba(214, 184, 126, 0.08) 46%, transparent 72%),
+    linear-gradient(var(--foil-angle), rgba(198, 160, 92, 0.16), transparent 42%, rgba(198, 160, 92, 0.12));
+}
+
+/* ---- foil variant: default (warm brass) -------------------- */
+.card[data-foil="default"]::after,
+.char-card[data-foil="default"]::after,
+.codex-card[data-foil="default"]::after,
+.reward-card[data-foil="default"]::after,
+.shop-card[data-foil="default"]::after{
+  mix-blend-mode: soft-light;
+  background-image:
+    radial-gradient(280px circle at var(--mx) var(--my), rgba(214, 184, 126, 0.34), rgba(214, 184, 126, 0.08) 46%, transparent 72%),
+    linear-gradient(var(--foil-angle), rgba(198, 160, 92, 0.16), transparent 42%, rgba(198, 160, 92, 0.12));
+}
+
+/* ---- foil variant: aspect (oil-slick, color-dodge) --------- */
+.card[data-foil="aspect"]::after,
+.char-card[data-foil="aspect"]::after,
+.codex-card[data-foil="aspect"]::after,
+.reward-card[data-foil="aspect"]::after,
+.shop-card[data-foil="aspect"]::after{
+  mix-blend-mode: color-dodge;
+  background-image:
+    radial-gradient(240px circle at var(--mx) var(--my), rgba(140, 214, 186, 0.26), transparent 70%),
+    repeating-linear-gradient(var(--foil-angle), rgba(112, 184, 158, 0.09) 0%, rgba(198, 148, 72, 0.11) 14%, rgba(148, 78, 68, 0.09) 28%, transparent 42%);
+}
+
+/* ---- foil variant: anomaly (gold sheen, screen) ------------ */
+.card[data-foil="anomaly"]::after,
+.char-card[data-foil="anomaly"]::after,
+.codex-card[data-foil="anomaly"]::after,
+.reward-card[data-foil="anomaly"]::after,
+.shop-card[data-foil="anomaly"]::after{
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(250px circle at var(--mx) var(--my), rgba(232, 190, 118, 0.24), transparent 70%),
+    linear-gradient(var(--foil-angle), transparent 30%, rgba(154, 198, 190, 0.13) 47%, rgba(230, 184, 108, 0.18) 52%, transparent 68%);
+}
+
+/* ---- foil reveal ------------------------------------------ */
+.card:hover::after,
+.card.is-tilting::after,
+.char-card:hover::after,
+.char-card.is-tilting::after,
+.codex-card:hover::after,
+.codex-card.is-tilting::after,
+.reward-card:hover::after,
+.reward-card.is-tilting::after,
+.shop-card:hover::after,
+.shop-card.is-tilting::after{
+  opacity: 1;
+}
+
+/* idle shimmer on upgraded cards */
+.upgraded::after{
+  opacity: 0.35;
+}
+
+/* ---- inner layers pushed forward in 3D -------------------- */
+.card-cost,
+.card-title,
+.card-kind{
+  transform: translateZ(10px);
+  transform-style: preserve-3d;
+}
+
+/* ============================================================
+   Compact 1280x720 card dimensions
+   ============================================================ */
+.card{
+  width: 132px;
+  height: 182px;
+  border-radius: 12px;
+  padding: 8px 9px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: linear-gradient(168deg, #2a2319 0%, #1d1812 62%, #14100b 100%);
+  border: 1px solid rgba(198, 160, 92, 0.42);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(236, 208, 150, 0.10);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card-title{
+  font-size: 11.5px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #e6dac2;
+  letter-spacing: 0.2px;
+}
+
+.card-cost{
+  font-size: 13px;
+  font-weight: 700;
+  color: #d8b675;
+  align-self: flex-start;
+}
+
+.card-kind{
+  margin-top: auto;
+  font-size: 9px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #b6a88c;
+  opacity: 0.85;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-kind svg{
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* ---- upgraded: gilded border ------------------------------ */
+.upgraded{
+  border-color: rgba(236, 196, 112, 0.9);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(236, 196, 112, 0.55),
+              inset 0 0 18px rgba(198, 150, 70, 0.18);
+}
+
+.upgraded::before{
+  border-color: rgba(244, 208, 128, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(244, 208, 128, 0.32), inset 0 0 16px rgba(198, 150, 70, 0.26);
+}
+
+/* ---- states ---------------------------------------------- */
+.cant-afford{
+  filter: grayscale(0.72) brightness(0.72);
+  cursor: not-allowed;
+}
+
+.cant-afford .card-cost{
+  color: #b0614f;
+}
+
+.selected{
+  border-color: rgba(244, 214, 140, 0.95);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(244, 214, 140, 0.7),
+              inset 0 0 22px rgba(224, 178, 92, 0.26);
+}
+
+.selected::before{
+  border-color: rgba(250, 228, 168, 0.9);
+}
+
+/* ============================================================
+   Codex grid / choice rows
+   ============================================================ */
+.codex-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 14px 12px;
+  padding: 14px 4px 6px;
+  align-content: start;
+}
+
+.codex-card{
+  width: 100%;
+  min-height: 182px;
+  border-radius: 12px;
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: linear-gradient(168deg, #251f16 0%, #1a1510 60%, #120e0a 100%);
+  border: 1px solid rgba(198, 160, 92, 0.34);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.choice-row{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(28, 23, 17, 0.88);
+  border: 1px solid rgba(198, 160, 92, 0.24);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.choice-row:hover{
+  background: rgba(42, 34, 24, 0.94);
+  border-color: rgba(226, 188, 110, 0.62);
+}
+
+.choice-row + .choice-row{
+  margin-top: 7px;
+}

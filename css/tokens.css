@@ -1,0 +1,280 @@
+/* ============================================================
+   tokens.css — Archival Dark Charcoal Design Tokens + Reset
+   ============================================================ */
+
+:root {
+  /* --- Core palette: archival dark charcoal --- */
+  --bg-deep: #0b0a08;
+  --bg-panel: #14110d;
+  --bg-panel-2: #1b1711;
+
+  --ink: #e8dfc8;
+  --ink-dim: #a99b80;
+
+  --brass: #c9a462;
+  --brass-bright: #f0cf88;
+  --brass-dim: #7c6438;
+
+  --rust: #9e4a38;
+  --acid: #79a87a;
+  --cold: #7bb5b0;
+
+  --hairline: rgba(201, 164, 98, 0.28);
+  --hairline-strong: rgba(201, 164, 98, 0.58);
+
+  /* --- Typography --- */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  --font-sans: "Inter", "Helvetica Neue", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", system-ui, sans-serif;
+
+  /* --- Shadows / radii --- */
+  --shadow-panel: 0 10px 34px rgba(0, 0, 0, 0.62);
+  --shadow-brass: 0 0 18px rgba(201, 164, 98, 0.22);
+  --radius: 3px;
+}
+
+/* ============================ Reset ============================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5, h6,
+p, ul, ol, li, figure, blockquote, dl, dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+img, svg, canvas, video {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+a {
+  color: var(--brass);
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(201, 164, 98, 0.32);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 1px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 164, 98, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 164, 98, 0.52);
+}
+
+/* ====================== Ambient iridescent glow ====================== */
+.ambient-iridescent {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 58% at 18% 12%, rgba(201, 164, 98, 0.16), transparent 68%),
+    radial-gradient(54% 52% at 82% 78%, rgba(158, 74, 56, 0.13), transparent 70%),
+    radial-gradient(70% 62% at 50% 108%, rgba(240, 207, 136, 0.09), transparent 72%);
+  transition: background 900ms ease, opacity 900ms ease;
+}
+
+body.cold-flame-mode .ambient-iridescent {
+  background:
+    radial-gradient(62% 58% at 18% 12%, rgba(123, 181, 176, 0.16), transparent 68%),
+    radial-gradient(54% 52% at 82% 78%, rgba(96, 128, 148, 0.14), transparent 70%),
+    radial-gradient(70% 62% at 50% 108%, rgba(123, 181, 176, 0.08), transparent 72%);
+}
+
+/* ====================== Archival corner frame ====================== */
+.arch-frame {
+  position: relative;
+}
+
+.arch-frame::before,
+.arch-frame::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  border-color: var(--brass);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.75;
+}
+
+.arch-frame::before {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.arch-frame::after {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.arch-frame > .arch-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  border-color: var(--brass);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.75;
+}
+
+.arch-frame > .arch-corner.tr {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.arch-frame > .arch-corner.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+/* ============================= Buttons ============================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 180ms ease, background 180ms ease,
+    color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--hairline-strong);
+  color: var(--brass-bright);
+  box-shadow: var(--shadow-brass);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  border-color: var(--brass);
+  background: linear-gradient(180deg, rgba(201, 164, 98, 0.24), rgba(124, 100, 56, 0.2));
+  color: var(--brass-bright);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--brass-bright);
+  background: linear-gradient(180deg, rgba(240, 207, 136, 0.34), rgba(201, 164, 98, 0.26));
+  color: #fff7e2;
+  box-shadow: 0 0 22px rgba(201, 164, 98, 0.38);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-dim);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--hairline);
+  background: rgba(201, 164, 98, 0.07);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.btn-danger {
+  border-color: rgba(158, 74, 56, 0.62);
+  background: linear-gradient(180deg, rgba(158, 74, 56, 0.3), rgba(158, 74, 56, 0.16));
+  color: #f0b3a4;
+}
+
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--rust);
+  background: linear-gradient(180deg, rgba(158, 74, 56, 0.5), rgba(158, 74, 56, 0.3));
+  color: #ffd9cf;
+  box-shadow: 0 0 18px rgba(158, 74, 56, 0.4);
+}
+
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  gap: 5px;
+}
